@@ -1,15 +1,16 @@
 import { useContext } from 'react';
 import { Link } from 'react-router-dom';
+import PrivacyControls from '../common/PrivacyControls.jsx';
 import { ToastContext } from '../../contexts/ToastContext.js';
 
-export default function Header({ mode, onlineCount }) {
+export default function Header({ mode, onlineCount, privacyReady }) {
   const showToast = useContext(ToastContext);
 
   return (
     <header className="topbar">
-      <Link className="brand" to="/" aria-label="Stranger home">
-        <span className="brand-mark">s</span>
-        <span>stranger<span className="brand-dot">.</span></span>
+      <Link className="brand" to="/" aria-label="OmegleFriends.com home">
+        <span className="brand-mark">o</span>
+        <span>OmegleFriends<span className="brand-dot">.</span></span>
       </Link>
       <div className="topbar-right">
         {onlineCount !== undefined && (
@@ -25,6 +26,7 @@ export default function Header({ mode, onlineCount }) {
             <span aria-hidden="true">{mode === 'video' ? '☷' : '▣'}</span>
           </Link>
         )}
+        <PrivacyControls ready={privacyReady} />
         <button
           className="icon-button"
           type="button"

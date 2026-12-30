@@ -1,4 +1,4 @@
-# Stranger — One-to-One Chat
+# OmegleFriends.com — One-to-One Chat
 
 A responsive React + Vite chat application with dedicated home, video chat, and text chat pages.
 
@@ -22,3 +22,20 @@ A responsive React + Vite chat application with dedicated home, video chat, and 
 ## Important
 
 The frontend uses the companion backend for guest sessions, ICE configuration, matchmaking, messaging, and WebRTC signaling. Run the backend separately using its README instructions. Video chat requires camera and microphone permissions and a secure browser context (HTTPS or localhost); both devices must be ready before a call can be started.
+
+## Search and analytics
+
+The homepage metadata, canonical URL, structured data, responsive content, FAQ,
+`robots.txt`, and sitemap use `omeglefriends.com`. Google Tag Manager container
+`GTM-K8JC2HFM` is loaded site-wide. To send events to GA4, configure and publish
+a Google tag in that GTM container with your GA4 Measurement ID. Disable the
+tag's automatic page-view event and add a GA4 event tag for `page_view`; the app
+also queues `chat_start`, `stranger_connected`, `chat_ended`, and
+`chat_message_sent` events. Event payloads omit query strings, user IDs, IP
+addresses, and message contents. Verify the published setup with GTM Preview
+and GA4 DebugView.
+
+AdSense is disabled by default. Only after Google approves the site, configure
+`VITE_ADSENSE_APPROVED=true`, `VITE_ADSENSE_CLIENT=ca-pub-...`, and
+`VITE_ADSENSE_HOME_SLOT` with an approved ad-unit ID. The ad script and slot are
+not rendered unless approval and both IDs are present and valid.

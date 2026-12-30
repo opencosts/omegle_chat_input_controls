@@ -4,7 +4,7 @@ import Toast from '../common/Toast.jsx';
 import { ToastContext } from '../../contexts/ToastContext.js';
 import '../../assets/css/style.css';
 
-export default function AppShell({ children, chatMode, onlineCount, className = '' }) {
+export default function AppShell({ children, chatMode, onlineCount, privacyReady = false, className = '' }) {
   const [toast, setToast] = useState('');
   const toastTimeout = useRef(null);
 
@@ -22,6 +22,7 @@ export default function AppShell({ children, chatMode, onlineCount, className = 
         <Header
           mode={chatMode}
           onlineCount={onlineCount}
+          privacyReady={privacyReady}
         />
         {children}
         <Toast message={toast} />

@@ -41,10 +41,10 @@ export default function VideoPermissionPanel({
     <>
       {!ready && (
         <div className="video-permission-feedback" role={error ? 'alert' : 'status'}>
-          <p>{isChecking ? 'Requesting camera and microphone access...' : error || 'Camera and microphone access are required.'}</p>
-          {!isChecking && (
+          <p>{isChecking ? 'Requesting camera and microphone access together...' : error || 'Camera and microphone will be requested together when you start the video chat.'}</p>
+          {!isChecking && error && (
             <button type="button" className="retry-permissions" onClick={onRetry}>
-              Retry permissions
+              Retry camera and microphone
             </button>
           )}
         </div>

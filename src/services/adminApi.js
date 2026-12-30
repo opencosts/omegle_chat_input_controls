@@ -9,8 +9,4 @@ const adminApi = axios.create({
   withCredentials: true,
 });
 
-export function getAdminLoginUrl() {
-  return `${apiBase}/v1/admin/auth/login`;
-}
-
 export default adminApi;

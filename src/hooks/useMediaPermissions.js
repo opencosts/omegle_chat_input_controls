@@ -7,29 +7,28 @@ function stopStream(stream) {
   });
 }
 
-function getDeviceErrorMessage(device, error) {
+function getPermissionErrorMessage(error) {
   const name = error?.name;
-  const label = device === 'camera' ? 'Camera' : 'Microphone';
 
   if (name === 'NotAllowedError' || name === 'PermissionDeniedError' || name === 'SecurityError') {
-    return `${label} access was denied. Enable ${device} access in your browser settings, then retry.`;
+    return 'Camera and microphone access was denied. Allow both in your browser settings, then retry.';
   }
   if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
-    return `No ${device} was found. Connect a ${device} and retry.`;
+    return 'A camera or microphone was not found. Connect both devices and retry.';
   }
   if (name === 'NotReadableError' || name === 'TrackStartError') {
-    return `${label} is unavailable or being used by another application. Close other apps using it, then retry.`;
+    return 'The camera or microphone is unavailable or in use by another application. Close other apps using them, then retry.';
   }
-  return `Could not initialize ${device}. Check your device and browser permissions, then retry.`;
+  return 'Could not initialize the camera and microphone. Check your devices and browser permissions, then retry.';
 }
 
-export function useMediaPermissions(enabled = true) {
+export function useMediaPermissions() {
   const [stream, setStream] = useState(null);
   const [cameraGranted, setCameraGranted] = useState(false);
   const [microphoneGranted, setMicrophoneGranted] = useState(false);
   const [cameraOn, setCameraOn] = useState(false);
   const [microphoneOn, setMicrophoneOn] = useState(false);
-  const [isChecking, setIsChecking] = useState(enabled);
+  const [isChecking, setIsChecking] = useState(false);
   const [error, setError] = useState('');
   const streamRef = useRef(null);
   const requestIdRef = useRef(0);
@@ -52,36 +51,24 @@ export function useMediaPermissions(enabled = true) {
       return;
     }
 
-    let videoStream;
-    let audioStream;
-    let videoError;
-    let audioError;
-
+    let mediaStream;
     try {
-      videoStream = await navigator.mediaDevices.getUserMedia({ video: true });
+      mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: true });
     } catch (requestError) {
-      videoError = requestError;
+      if (requestId === requestIdRef.current) {
+        setError(getPermissionErrorMessage(requestError));
+        setIsChecking(false);
+      }
+      return null;
     }
 
     if (requestId !== requestIdRef.current) {
-      stopStream(videoStream);
-      return;
+      stopStream(mediaStream);
+      return null;
     }
 
-    try {
-      audioStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-    } catch (requestError) {
-      audioError = requestError;
-    }
-
-    if (requestId !== requestIdRef.current) {
-      stopStream(videoStream);
-      stopStream(audioStream);
-      return;
-    }
-
-    const videoTrack = videoStream?.getVideoTracks()[0];
-    const audioTrack = audioStream?.getAudioTracks()[0];
+    const videoTrack = mediaStream.getVideoTracks()[0];
+    const audioTrack = mediaStream.getAudioTracks()[0];
     const hasCamera = Boolean(videoTrack && videoTrack.readyState === 'live');
     const hasMicrophone = Boolean(audioTrack && audioTrack.readyState === 'live');
 
@@ -89,19 +76,14 @@ export function useMediaPermissions(enabled = true) {
     setMicrophoneGranted(hasMicrophone);
 
     if (!hasCamera || !hasMicrophone) {
-      stopStream(videoStream);
-      stopStream(audioStream);
-      const errors = [];
-      if (!hasCamera) errors.push(getDeviceErrorMessage('camera', videoError));
-      if (!hasMicrophone) errors.push(getDeviceErrorMessage('microphone', audioError));
-      setError(errors.join(' '));
+      stopStream(mediaStream);
+      setError('A live camera and microphone are both required. Check your devices and retry.');
       setIsChecking(false);
-      return;
+      return null;
     }
 
     videoTrack.enabled = true;
     audioTrack.enabled = true;
-    const mediaStream = new MediaStream([videoTrack, audioTrack]);
     videoTrack.onended = () => {
       setCameraGranted(false);
       setCameraOn(false);
@@ -117,17 +99,16 @@ export function useMediaPermissions(enabled = true) {
     setCameraOn(videoTrack.enabled);
     setMicrophoneOn(audioTrack.enabled);
     setIsChecking(false);
+    return mediaStream;
   }, []);
 
   useEffect(() => {
-    const requestTimer = enabled ? window.setTimeout(requestPermissions, 0) : null;
     return () => {
-      if (requestTimer !== null) window.clearTimeout(requestTimer);
       requestIdRef.current += 1;
       stopStream(streamRef.current);
       streamRef.current = null;
     };
-  }, [enabled, requestPermissions]);
+  }, []);
 
   const toggleCamera = useCallback(() => {
     const track = streamRef.current?.getVideoTracks()[0];

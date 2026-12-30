@@ -1,13 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Circle, CircleMarker, MapContainer, Popup, TileLayer } from 'react-leaflet';
+import { Circle, MapContainer, Popup, TileLayer } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import '../../assets/css/admin.css';
-import adminApi, { getAdminLoginUrl } from '../../services/adminApi.js';
+import adminApi from '../../services/adminApi.js';
 
 const navigation = [
   { path: '/admin', label: 'Overview', glyph: '◫' },
   { path: '/admin/users', label: 'Users', glyph: '◎' },
+  { path: '/admin/strangers', label: 'Stranger connections', glyph: '↔' },
   { path: '/admin/conversations', label: 'Conversations', glyph: '▤' },
   { path: '/admin/activity', label: 'Activity timeline', glyph: '↗' },
   { path: '/admin/locations', label: 'Location map', glyph: '⌖' },
@@ -138,18 +139,29 @@ function Pagination({ data, page, setPage }) {
   );
 }
 
+function IpMapLink({ ipAddress, userId }) {
+  if (!ipAddress || !userId) return <span>Unavailable</span>;
+  return (
+    <Link
+      className="admin-text-link"
+      to={`/admin/locations?user=${encodeURIComponent(userId)}&source=ip-approximate`}
+    >
+      {ipAddress}
+    </Link>
+  );
+}
+
 function LocationDetails({ item }) {
   const [longitude, latitude] = item.coordinates?.coordinates || [item.longitude, item.latitude];
   return (
     <>
       <strong>{item.userName}</strong>
       <p>User ID: {item.userId}</p>
-      <p>IP: {item.ipAddress || 'Unavailable'}</p>
+      <p>IP: <IpMapLink ipAddress={item.ipAddress} userId={item.userId} /></p>
       <p>{item.city || 'Unknown city'}{item.region ? `, ${item.region}` : ''}{item.country ? `, ${item.country}` : ''}</p>
-      <p>{item.source === 'browser-gps' ? 'GPS location (user permission)' : 'Approximate IP-based location'}</p>
+      <p>Approximate IP-based location</p>
       <p>
         {latitude?.toFixed?.(4)}, {longitude?.toFixed?.(4)}
-        {item.source === 'browser-gps' && item.accuracy ? ` · GPS accuracy ±${item.accuracy} m` : ''}
         {item.source === 'ip-approximate' && item.accuracyRadiusKm ? ` · approximate area ±${item.accuracyRadiusKm} km` : ''}
       </p>
       <p>Last seen: {formatDate(item.lastSeenAt)}</p>
@@ -174,7 +186,7 @@ export default function AdminConsole() {
   useEffect(() => {
     document.documentElement.classList.add('admin-document');
     const previousTitle = document.title;
-    document.title = 'Admin Console | Stranger Chat';
+    document.title = 'Admin Console | OmegleFriends.com';
     return () => {
       document.documentElement.classList.remove('admin-document');
       document.title = previousTitle;
@@ -188,8 +200,20 @@ export default function AdminConsole() {
     () => new URLSearchParams(location.search).get('user') || '',
     [location.search],
   );
+  const mapUserId = useMemo(
+    () => new URLSearchParams(location.search).get('user') || '',
+    [location.search],
+  );
+  const mapSource = useMemo(
+    () => new URLSearchParams(location.search).get('source') || '',
+    [location.search],
+  );
   const [auth, setAuth] = useState(null);
   const [authError, setAuthError] = useState('');
+  const [loginError, setLoginError] = useState('');
+  const [loginBusy, setLoginBusy] = useState(false);
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [data, setData] = useState(null);
@@ -209,6 +233,10 @@ export default function AdminConsole() {
   const currentData = dataSection === section ? data : null;
 
   useEffect(() => {
+    setPage(1);
+  }, [section, location.search]);
+
+  useEffect(() => {
     let disposed = false;
     adminApi.get('/v1/admin/auth/status')
       .then((response) => {
@@ -219,6 +247,21 @@ export default function AdminConsole() {
       });
     return () => { disposed = true; };
   }, []);
+
+  async function login(event) {
+    event.preventDefault();
+    setLoginBusy(true);
+    setLoginError('');
+    try {
+      const response = await adminApi.post('/v1/admin/auth/login', { username, password });
+      setAuth({ configured: true, authenticated: true, admin: response.data.data });
+      setPassword('');
+    } catch (loginRequestError) {
+      setLoginError(loginRequestError.response?.data?.message || 'Sign-in failed.');
+    } finally {
+      setLoginBusy(false);
+    }
+  }
 
   useEffect(() => {
     const timeout = window.setTimeout(() => {
@@ -252,11 +295,22 @@ export default function AdminConsole() {
           })}`);
         } else if (section === '/admin/conversations') {
           response = await adminApi.get(`/v1/admin/conversations?${toQuery({ ...dateRange, page, limit: 20 })}`);
+        } else if (section === '/admin/strangers') {
+          response = await adminApi.get(`/v1/admin/strangers?${toQuery({
+            userId: new URLSearchParams(location.search).get('user') || '',
+            page,
+            limit: 30,
+          })}`);
         } else if (section === '/admin/activity') {
           if (!activityUserId) return;
           response = await adminApi.get(`/v1/admin/users/${encodeURIComponent(activityUserId)}/activity?${toQuery({ page, limit: 50 })}`);
         } else if (section === '/admin/locations') {
-          response = await adminApi.get(`/v1/admin/locations?${toQuery({ page, limit: 300 })}`);
+          response = await adminApi.get(`/v1/admin/locations?${toQuery({
+            page,
+            limit: 300,
+            userId: mapUserId,
+            source: mapSource,
+          })}`);
         } else if (section === '/admin/analytics') {
           response = await adminApi.get(`/v1/admin/analytics?${toQuery(dateRange)}`);
         } else if (section === '/admin/settings') {
@@ -270,6 +324,7 @@ export default function AdminConsole() {
         const arrayFieldsBySection = {
           '/admin': ['dailyActiveUsers', 'typeDistribution', 'locationDistribution'],
           '/admin/users': ['items'],
+          '/admin/strangers': ['items'],
           '/admin/conversations': ['items'],
           '/admin/activity': ['items'],
           '/admin/locations': ['items'],
@@ -291,7 +346,7 @@ export default function AdminConsole() {
 
     loadSection();
     return () => { disposed = true; };
-  }, [auth?.authenticated, section, dateRange, page, debouncedSearch, activityUserId, navigate]);
+  }, [auth?.authenticated, section, dateRange, page, debouncedSearch, activityUserId, mapUserId, mapSource, location.search, navigate]);
 
   async function openConversation(id) {
     setError('');
@@ -337,10 +392,17 @@ export default function AdminConsole() {
           <h1>{auth.configured ? 'Administrator sign-in' : 'Admin access is not configured'}</h1>
           <p>
             {auth.configured
-              ? 'Sign in through the configured identity provider. Only accounts with the required admin claim can continue.'
-              : 'Configure MongoDB and an OIDC issuer, client credentials, callback URL, and admin claim to enable this panel. Access remains disabled until configuration is complete.'}
+              ? 'Sign in with the administrator username and password.'
+              : 'Configure a database connection to enable administrator sign-in.'}
           </p>
-          {auth.configured && <button className="admin-primary-button" type="button" onClick={() => window.location.assign(getAdminLoginUrl())}>Continue with secure sign-in</button>}
+          {auth.configured && (
+            <form className="admin-login-form" onSubmit={login}>
+              <label>Username<input autoComplete="username" required value={username} onChange={(event) => setUsername(event.target.value)} /></label>
+              <label>Password<input autoComplete="current-password" required type="password" value={password} onChange={(event) => setPassword(event.target.value)} /></label>
+              {loginError && <p className="admin-error" role="alert">{loginError}</p>}
+              <button className="admin-primary-button" type="submit" disabled={loginBusy}>{loginBusy ? 'Signing in…' : 'Sign in'}</button>
+            </form>
+          )}
           <Link to="/">Return to chat</Link>
         </div>
       </main>
@@ -371,8 +433,8 @@ export default function AdminConsole() {
         <header className="admin-topbar">
           <div><span>ADMINISTRATION</span><strong>{title}</strong></div>
           <div className="admin-account">
-            <span className="admin-avatar">{(auth.admin?.name || auth.admin?.email || 'A').slice(0, 1).toUpperCase()}</span>
-            <div><strong>{auth.admin?.name || 'Administrator'}</strong><small>{auth.admin?.email || 'Authorized account'}</small></div>
+            <span className="admin-avatar">{(auth.admin?.username || 'A').slice(0, 1).toUpperCase()}</span>
+            <div><strong>{auth.admin?.username || 'Administrator'}</strong><small>Authorized account</small></div>
             <button type="button" onClick={logout}>Sign out</button>
           </div>
         </header>
@@ -401,6 +463,7 @@ export default function AdminConsole() {
                 <MetricCard label="Active in range" value={formatNumber(data.activeUsers)} detail={`${formatNumber(data.currentlyOnlineUsers)} online now`} icon="↗" />
                 <MetricCard label="Video calls" value={formatNumber(data.totalVideoCalls)} detail={`${formatNumber(data.totalCompletedCalls)} completed`} icon="▣" />
                 <MetricCard label="Text conversations" value={formatNumber(data.totalTextConversations)} detail="Metadata only" icon="▤" />
+                <MetricCard label="Stranger connections" value={formatNumber(data.totalStrangerConnections)} detail="Both users opted in" icon="↔" />
                 <MetricCard label="Total duration" value={formatDuration(data.totalCallDurationMs)} detail="Completed conversations" icon="◷" />
                 <MetricCard label="Average call" value={formatDuration(data.averageCallDurationMs)} detail={`${formatNumber(data.uniqueIpAddresses)} unique IPs`} icon="⌖" />
               </div>
@@ -428,7 +491,7 @@ export default function AdminConsole() {
                 <div><span className="admin-kicker">CONSENTED GUEST RECORDS</span><h2>Users</h2></div>
                 <input className="admin-search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search ID, IP, name, city or country" aria-label="Search users" />
               </div>
-              <AdminTable headers={['User', 'IP address', 'Location', 'First seen', 'Last seen', 'Sessions', 'Conversations', 'Status', 'Timeline']}>
+              <AdminTable headers={['User', 'IP address', 'Location', 'First seen', 'Last seen', 'Sessions', 'Conversations', 'Different strangers', 'Status', 'Timeline']}>
                 {data.items.map((user) => (
                   <tr key={user.userId}>
                     <td>
@@ -437,17 +500,52 @@ export default function AdminConsole() {
                       </button>
                       <small className="admin-cell-sub">{user.userId}</small>
                     </td>
-                    <td>{user.ipAddress || '—'}</td>
+                    <td>{user.ipAddress
+                      ? <Link className="admin-text-link" to={`/admin/locations?user=${encodeURIComponent(user.userId)}&source=ip-approximate`}>{user.ipAddress}</Link>
+                      : '—'}</td>
                     <td>{user.ipLocation?.city || '—'}{user.ipLocation?.country ? `, ${user.ipLocation.country}` : ''}</td>
                     <td>{formatDate(user.firstSeenAt)}</td>
                     <td>{formatDate(user.lastSeenAt)}</td>
                     <td>{formatNumber(user.totalSessions)}</td>
                     <td>{formatNumber(user.totalConversations)}</td>
+                    <td><Link className="admin-text-link" to={`/admin/strangers?user=${encodeURIComponent(user.userId)}`}>{formatNumber(user.distinctStrangers)}</Link></td>
                     <td><span className={`admin-status ${user.activeConnections > 0 ? 'online' : ''}`}>{user.activeConnections > 0 ? 'Online' : 'Offline'}</span></td>
                     <td><Link className="admin-text-link" to={`/admin/activity?user=${encodeURIComponent(user.userId)}`}>View</Link></td>
                   </tr>
                 ))}
               </AdminTable>
+              <Pagination data={data} page={page} setPage={setPage} />
+            </section>
+          )}
+
+          {!loading && section === '/admin/strangers' && currentData && (
+            <section className="admin-panel">
+              <div className="admin-panel-heading">
+                <div>
+                  <span className="admin-kicker">BOTH PARTICIPANTS OPTED IN</span>
+                  <h2>{activityUserId ? `Connection history · ${activityUserId}` : 'Stranger connection history'}</h2>
+                </div>
+                {activityUserId && <Link className="admin-text-link" to="/admin/strangers">Show all connections</Link>}
+              </div>
+              <AdminTable headers={['User A · IP', 'User B · IP', 'Connected', 'Duration', 'Type', 'Status']}>
+                {data.items.map((connection) => (
+                  <tr key={connection.connectionId}>
+                    {[connection.userA, connection.userB].map((participant) => (
+                      <td key={participant.userId}>
+                        <Link className="admin-profile-link" to={`/admin/strangers?user=${encodeURIComponent(participant.userId)}`}>{participant.name}</Link>
+                        <small className="admin-cell-sub">{participant.userId}</small>
+                        <small className="admin-cell-sub"><IpMapLink ipAddress={participant.ipAddress} userId={participant.userId} /></small>
+                        <small className="admin-cell-sub">{participant.location?.city || 'Unknown area'}{participant.location?.country ? `, ${participant.location.country}` : ''}</small>
+                      </td>
+                    ))}
+                    <td>{formatDate(connection.connectedAt)}</td>
+                    <td>{connection.durationMs === null ? '—' : formatDuration(connection.durationMs)}</td>
+                    <td><span className={`admin-type ${connection.type}`}>{connection.type}</span></td>
+                    <td>{connection.status}</td>
+                  </tr>
+                ))}
+              </AdminTable>
+              <p className="admin-map-note">Identifiable connection history is retained for up to 30 days. IP locations are approximate and appear only when a local GeoIP database is configured.</p>
               <Pagination data={data} page={page} setPage={setPage} />
             </section>
           )}
@@ -500,8 +598,8 @@ export default function AdminConsole() {
           {!loading && section === '/admin/locations' && currentData && (
             <section className="admin-panel admin-map-panel">
               <div className="admin-panel-heading">
-                <div><span className="admin-kicker">USER-SHARED OR APPROXIMATE</span><h2>Location distribution</h2></div>
-                <div className="admin-map-legend"><span><i className="ip-legend" /> Approximate IP location</span><span><i className="gps-legend" /> User-shared GPS</span></div>
+                <div><span className="admin-kicker">IP-BASED APPROXIMATE</span><h2>Location distribution</h2></div>
+                <div className="admin-map-legend"><span><i className="ip-legend" /> Approximate IP location</span></div>
               </div>
               <MapContainer className="admin-map" center={[20, 0]} zoom={2} scrollWheelZoom>
                 <TileLayer
@@ -512,19 +610,15 @@ export default function AdminConsole() {
                   const [longitude, latitude] = item.coordinates?.coordinates || [item.longitude, item.latitude];
                   if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) return null;
                   const position = [latitude, longitude];
-                  return item.source === 'browser-gps' ? (
-                    <CircleMarker key={`${item.userId}-${item.source}`} center={position} radius={8} pathOptions={{ color: '#6559e7', fillColor: '#7164f4', fillOpacity: .82 }}>
-                      <Popup><LocationDetails item={item} /></Popup>
-                    </CircleMarker>
-                  ) : (
+                  return (
                     <Circle key={`${item.userId}-${item.source}`} center={position} radius={Math.max(5_000, (item.accuracyRadiusKm || 25) * 1000)} pathOptions={{ color: '#318c70', fillColor: '#61c9a5', fillOpacity: .18 }}>
                       <Popup><LocationDetails item={item} /></Popup>
                     </Circle>
                   );
                 })}
               </MapContainer>
-              {!data.items.length && <p className="admin-empty">No consented location records are available.</p>}
-              <p className="admin-map-note">IP locations are approximate areas, not exact user positions. GPS coordinates appear only after the user explicitly grants browser permission. Showing {data.items.length} of {formatNumber(data.total)} locations.</p>
+              {!data.items.length && <p className="admin-empty">No IP-based location records are available.</p>}
+              <p className="admin-map-note">IP locations are approximate areas, not exact user positions. Browser location is never requested. Showing {data.items.length} of {formatNumber(data.total)} locations.</p>
               <Pagination data={data} page={page} setPage={setPage} />
             </section>
           )}
@@ -549,15 +643,14 @@ export default function AdminConsole() {
               <span className="admin-kicker">DATA & ACCESS POLICY</span><h2>Privacy and retention settings</h2>
               <div className="admin-settings-grid">
                 <div><span>Activity tracking</span><strong>{data.trackingEnabled ? 'Available · user opt-in required' : 'Not configured'}</strong></div>
-                <div><span>Admin authentication</span><strong>{data.adminAuthEnabled ? 'OIDC role protected' : 'Disabled'}</strong></div>
+                <div><span>Admin authentication</span><strong>{data.adminAuthEnabled ? 'Username/password protected' : 'Disabled'}</strong></div>
                 <div><span>Identifiable activity retention</span><strong>{data.identifiableRetentionDays} days</strong></div>
                 <div><span>Conversation metadata retention</span><strong>{data.conversationRetentionDays} days</strong></div>
                 <div><span>Local IP geolocation</span><strong>{data.geoIpEnabled ? 'Configured · approximate' : 'Not configured'}</strong></div>
-                <div><span>Browser GPS</span><strong>User permission required · optional</strong></div>
                 <div><span>Message contents stored</span><strong>{data.messageContentStored ? 'Yes' : 'No'}</strong></div>
                 <div><span>Audio/video stored</span><strong>{data.audioVideoStored ? 'Yes' : 'No'}</strong></div>
               </div>
-              <div className="admin-privacy-callout">Retention is enforced by MongoDB TTL indexes. IP-based locations are approximate. Users may decline or revoke activity tracking without losing chat access.</div>
+              <div className="admin-privacy-callout">Identifiable records expire automatically. IP-based locations are approximate. Tracking is optional and can be revoked without losing chat access.</div>
             </section>
           )}
         </main>
@@ -581,7 +674,7 @@ export default function AdminConsole() {
             {detail.participants.map((participant) => (
               <div className="admin-participant-card" key={participant.userId}>
                 <strong>{participant.name}</strong><span>{participant.userId}</span>
-                <span>IP: {participant.ipAddress || 'Unavailable'}</span>
+                <span>IP: <IpMapLink ipAddress={participant.ipAddress} userId={participant.userId} /></span>
                 <span>Location: {participant.location?.city || 'Unknown'}{participant.location?.country ? `, ${participant.location.country}` : ''} · approximate</span>
               </div>
             ))}
@@ -601,7 +694,8 @@ export default function AdminConsole() {
             <h2 id="user-detail-title">{userDetail.displayName || 'Anonymous guest'}</h2>
             <p className="admin-mono">{userDetail.userId}</p>
             <div className="admin-detail-grid">
-              <div><span>IP address (encrypted at rest)</span><strong>{userDetail.ipAddress || 'Unavailable'}</strong></div>
+              <div><span>IP address (encrypted at rest)</span><strong><IpMapLink ipAddress={userDetail.ipAddress} userId={userDetail.userId} /></strong></div>
+              <div><span>Different strangers</span><strong><Link className="admin-text-link" to={`/admin/strangers?user=${encodeURIComponent(userDetail.userId)}`} onClick={() => setUserDetail(null)}>{formatNumber(userDetail.distinctStrangers)}</Link></strong></div>
               <div><span>Approximate IP location</span><strong>{userDetail.ipLocation?.city || 'Unknown'}{userDetail.ipLocation?.country ? `, ${userDetail.ipLocation.country}` : ''}</strong></div>
               <div><span>Browser / OS</span><strong>{userDetail.browser || '—'} · {userDetail.operatingSystem || '—'}</strong></div>
               <div><span>Device</span><strong>{userDetail.deviceType || '—'}</strong></div>
@@ -616,7 +710,7 @@ export default function AdminConsole() {
               <div className="admin-participant-card" key={session.sessionId}>
                 <strong>{formatDate(session.connectedAt)} · {session.disconnectReason || (session.disconnectedAt ? 'Disconnected' : 'Active')}</strong>
                 <span>Session: {session.sessionId}</span>
-                <span>IP: {session.ipAddress || 'Unavailable'} · {session.browser || 'Unknown browser'} · {session.deviceType || 'Unknown device'}</span>
+                <span>IP: <IpMapLink ipAddress={session.ipAddress} userId={userDetail.userId} /> · {session.browser || 'Unknown browser'} · {session.deviceType || 'Unknown device'}</span>
                 {session.disconnectedAt && <span>Ended: {formatDate(session.disconnectedAt)}</span>}
               </div>
             ))}
