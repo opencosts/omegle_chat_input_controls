@@ -748,9 +748,20 @@ body,
 
 .home-content {
   width: 100%;
-  height: 100%;
+  height: auto;
   min-height: 0;
+  overflow: visible;
+}
+
+.app-shell.home-shell {
+  overflow-x: hidden;
   overflow-y: auto;
+  scroll-behavior: smooth;
+}
+
+.home-how-section,
+.home-faq-section {
+  scroll-margin-top: calc(var(--header-height) + 18px);
 }
 
 .home-hero {

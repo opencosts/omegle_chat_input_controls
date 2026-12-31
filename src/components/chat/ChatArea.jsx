@@ -48,7 +48,6 @@ export default function ChatArea({ chat }) {
             showToast(wasSearching ? 'Search cancelled.' : 'Conversation ended.');
           }}
         />
-        <div className="composer-hint">Be respectful. You can leave the conversation at any time.</div>
       </div>
     </section>
   );

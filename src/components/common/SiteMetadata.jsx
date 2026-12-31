@@ -19,6 +19,21 @@ const ROUTE_METADATA = {
     description: 'Talk to strangers online without turning on your camera. Start a free text chat and meet someone new at your own pace.',
     robots: 'index,follow',
   },
+  '/community-guidelines': {
+    title: 'Community Guidelines | OmegleFriends.com',
+    description: 'Read the 18+ safety and conduct rules for respectful text and video conversations on OmegleFriends.',
+    robots: 'noindex,follow',
+  },
+  '/terms': {
+    title: 'Terms & Conditions | OmegleFriends.com',
+    description: 'Review the terms for using OmegleFriends guest text and video chat, including its 18+ access requirement.',
+    robots: 'noindex,follow',
+  },
+  '/privacy': {
+    title: 'Cookie & Privacy Policy | OmegleFriends.com',
+    description: 'Learn how guest sessions, optional activity tracking, browser storage, and third-party tags work on OmegleFriends.',
+    robots: 'noindex,follow',
+  },
 };
 
 function setMeta(attribute, key, content) {

@@ -47,6 +47,15 @@ const faqs = [
   },
 ];
 
+function scrollToSection(event, sectionId) {
+  event.preventDefault();
+  window.history.replaceState(null, '', `#${sectionId}`);
+  document.getElementById(sectionId)?.scrollIntoView({
+    behavior: 'smooth',
+    block: 'start',
+  });
+}
+
 export default function HomePage() {
   return (
     <AppShell className="home-shell">
@@ -80,7 +89,7 @@ export default function HomePage() {
               <span className="choice-decoration text-decoration" aria-hidden="true" />
             </Link>
           </div>
-          <p className="home-safety"><span aria-hidden="true">✦</span> No profile to set up. Be kind, protect your privacy, and leave whenever you like.</p>
+          <p className="home-safety"><span aria-hidden="true">✦</span> 18+ only. No profile to set up. Be kind, protect your privacy, and leave whenever you like.</p>
         </section>
 
         <AdSenseSlot />
@@ -168,9 +177,13 @@ export default function HomePage() {
           <Link to="/" aria-label="OmegleFriends.com homepage">OmegleFriends.com</Link>
           <nav aria-label="Helpful links">
             <Link to="/video">Random video chat</Link>
-            <Link to="/text">Free text chat</Link>
-            <a href="#how-it-works">How it works</a>
-            <a href="#faq">FAQs</a>
+            <Link to="/community-guidelines">Community Guidelines</Link>
+            <Link to="/terms">Terms &amp; Conditions</Link>
+            <Link to="/privacy">Cookie &amp; Privacy Policy</Link>
+            <a href="#how-it-works" onClick={(event) => scrollToSection(event, 'how-it-works')}>
+              How it works
+            </a>
+            <a href="#faq" onClick={(event) => scrollToSection(event, 'faq')}>FAQs</a>
           </nav>
           <span>Meet someone new. Keep your personal details to yourself.</span>
         </footer>

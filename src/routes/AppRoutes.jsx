@@ -1,6 +1,8 @@
 import { lazy, Suspense } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
+import AgeGate from '../components/common/AgeGate.jsx';
 import HomePage from '../pages/HomePage.jsx';
+import LegalPage from '../pages/LegalPage.jsx';
 import TextChatPage from '../pages/TextChatPage.jsx';
 import VideoChatPage from '../pages/VideoChatPage.jsx';
 import AdminErrorBoundary from '../components/common/AdminErrorBoundary.jsx';
@@ -11,8 +13,11 @@ export default function AppRoutes() {
   return (
     <Routes>
       <Route path="/" element={<HomePage />} />
-      <Route path="/video" element={<VideoChatPage />} />
-      <Route path="/text" element={<TextChatPage />} />
+      <Route path="/video" element={<AgeGate><VideoChatPage /></AgeGate>} />
+      <Route path="/text" element={<AgeGate><TextChatPage /></AgeGate>} />
+      <Route path="/community-guidelines" element={<LegalPage documentKey="community" />} />
+      <Route path="/terms" element={<LegalPage documentKey="terms" />} />
+      <Route path="/privacy" element={<LegalPage documentKey="privacy" />} />
       <Route
         path="/admin/*"
         element={(
