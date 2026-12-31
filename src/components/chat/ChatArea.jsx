@@ -30,6 +30,7 @@ export default function ChatArea({ chat }) {
         <TextChatPanel
           mode={chat.mode}
           messages={chat.messages}
+          strangerTyping={chat.strangerTyping}
         />
 
         <MessageComposer

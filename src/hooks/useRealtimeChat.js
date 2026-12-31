@@ -12,7 +12,8 @@ export function useRealtimeChat(initialMode = 'video') {
   const [searching, setSearching] = useState(false);
   const [hasConnectedBefore, setHasConnectedBefore] = useState(false);
   const [chatMessages, setChatMessages] = useState({ video: [], text: [] });
-  const [message, setMessage] = useState('');
+  const [message, setMessageValue] = useState('');
+  const [strangerTyping, setStrangerTyping] = useState(false);
   const [localStream, setLocalStream] = useState(null);
   const [remoteStream, setRemoteStream] = useState(null);
   const [remoteCameraEnabled, setRemoteCameraEnabled] = useState(null);
@@ -28,11 +29,61 @@ export function useRealtimeChat(initialMode = 'video') {
   const localStreamRef = useRef(null);
   const matchRef = useRef(null);
   const pendingCandidatesRef = useRef([]);
+  const isTypingRef = useRef(false);
+  const localTypingRoomRef = useRef(null);
+  const typingTimeoutRef = useRef(null);
+  const strangerTypingTimeoutRef = useRef(null);
 
   const setMode = useCallback((nextMode) => {
     modeRef.current = nextMode;
     setModeState(nextMode);
   }, []);
+
+  const resetTyping = useCallback(() => {
+    clearTimeout(typingTimeoutRef.current);
+    clearTimeout(strangerTypingTimeoutRef.current);
+    typingTimeoutRef.current = null;
+    strangerTypingTimeoutRef.current = null;
+    isTypingRef.current = false;
+    localTypingRoomRef.current = null;
+    setStrangerTyping(false);
+  }, []);
+
+  const stopTyping = useCallback((roomId) => {
+    clearTimeout(typingTimeoutRef.current);
+    typingTimeoutRef.current = null;
+    const typingRoomId = localTypingRoomRef.current;
+    if (!isTypingRef.current || !typingRoomId || (roomId && roomId !== typingRoomId)) return;
+
+    const socket = socketRef.current;
+    if (socket?.connected) socket.emit('chat:typing', { roomId: typingRoomId, isTyping: false });
+    isTypingRef.current = false;
+    localTypingRoomRef.current = null;
+  }, []);
+
+  const handleMessageChange = useCallback((nextMessage) => {
+    const value = typeof nextMessage === 'string' ? nextMessage : '';
+    setMessageValue(value);
+
+    const socket = socketRef.current;
+    const match = matchRef.current;
+    if (!value.trim() || !socket?.connected || !match) {
+      if (!value.trim()) stopTyping();
+      return;
+    }
+
+    if (localTypingRoomRef.current && localTypingRoomRef.current !== match.roomId) {
+      stopTyping(localTypingRoomRef.current);
+    }
+    if (!isTypingRef.current) {
+      socket.emit('chat:typing', { roomId: match.roomId, isTyping: true });
+      isTypingRef.current = true;
+      localTypingRoomRef.current = match.roomId;
+    }
+
+    clearTimeout(typingTimeoutRef.current);
+    typingTimeoutRef.current = setTimeout(() => stopTyping(match.roomId), 1_500);
+  }, [stopTyping]);
 
   useEffect(() => {
     let disposed = false;
@@ -91,6 +142,19 @@ export function useRealtimeChat(initialMode = 'video') {
             ],
           }));
         });
+        socket.on('chat:typing', (typing) => {
+          if (typing?.roomId !== matchRef.current?.roomId
+            || typeof typing?.isTyping !== 'boolean') return;
+          clearTimeout(strangerTypingTimeoutRef.current);
+          strangerTypingTimeoutRef.current = null;
+          setStrangerTyping(typing.isTyping);
+          if (typing.isTyping) {
+            const roomId = typing.roomId;
+            strangerTypingTimeoutRef.current = setTimeout(() => {
+              if (matchRef.current?.roomId === roomId) setStrangerTyping(false);
+            }, 3_000);
+          }
+        });
         socket.on('server:error', (serverError) => {
           setError(serverError?.message || 'The chat request could not be completed.');
           if (serverError?.code === 'NOT_MATCHED') {
@@ -113,8 +177,8 @@ export function useRealtimeChat(initialMode = 'video') {
       if (peerConnectionRef.current) return peerConnectionRef.current;
       const localStream = localStreamRef.current;
       if (!localStream
-        || !localStream.getVideoTracks().some((track) => track.readyState === 'live' && track.enabled)
-        || !localStream.getAudioTracks().some((track) => track.readyState === 'live' && track.enabled)) {
+        || !localStream.getVideoTracks().some((track) => track.readyState === 'live')
+        || !localStream.getAudioTracks().some((track) => track.readyState === 'live')) {
         throw new Error('Camera and microphone must be ready before starting a video call.');
       }
 
@@ -149,6 +213,7 @@ export function useRealtimeChat(initialMode = 'video') {
 
     async function handleMatchFound(match) {
       if (!match?.roomId || !match?.peerId) return;
+      resetTyping();
       matchRef.current = match;
       pendingCandidatesRef.current = [];
       setSearching(false);
@@ -192,6 +257,7 @@ export function useRealtimeChat(initialMode = 'video') {
       peerConnectionRef.current = null;
       matchRef.current = null;
       pendingCandidatesRef.current = [];
+      resetTyping();
       setRemoteStream(null);
       setRemoteCameraEnabled(null);
     }
@@ -200,7 +266,7 @@ export function useRealtimeChat(initialMode = 'video') {
       clearMedia();
       setConnected(false);
       setSearching(false);
-      setMessage('');
+      setMessageValue('');
     }
 
     async function handleOffer(payload) {
@@ -269,7 +335,8 @@ export function useRealtimeChat(initialMode = 'video') {
     matchRef.current = null;
     setRemoteStream(null);
     setRemoteCameraEnabled(null);
-    setMessage('');
+    resetTyping();
+    setMessageValue('');
   }, []);
 
   const setPreparedLocalStream = useCallback((stream) => {
@@ -296,9 +363,9 @@ export function useRealtimeChat(initialMode = 'video') {
     const socket = socketRef.current;
     const localStream = localStreamRef.current;
     if (modeRef.current === 'video'
-      && (!localStream?.getVideoTracks().some((track) => track.readyState === 'live' && track.enabled)
-        || !localStream.getAudioTracks().some((track) => track.readyState === 'live' && track.enabled))) {
-      setError('Enable both camera and microphone before starting a video call.');
+      && (!localStream?.getVideoTracks().some((track) => track.readyState === 'live')
+        || !localStream.getAudioTracks().some((track) => track.readyState === 'live'))) {
+      setError('Camera and microphone permissions must be ready before starting a video call.');
       return;
     }
     if (!socket?.connected) {
@@ -306,7 +373,8 @@ export function useRealtimeChat(initialMode = 'video') {
       return;
     }
     setError('');
-    setMessage('');
+    stopTyping(matchRef.current?.roomId);
+    setMessageValue('');
     if (connected || searching) {
       socket.emit('match:next');
     } else {
@@ -327,9 +395,10 @@ export function useRealtimeChat(initialMode = 'video') {
         { id: createMessageId(), text, author: 'You' },
       ],
     }));
-    setMessage('');
+    stopTyping(matchRef.current?.roomId);
+    setMessageValue('');
     return true;
-  }, [connected, message]);
+  }, [connected, message, stopTyping]);
 
   return {
     mode,
@@ -342,7 +411,8 @@ export function useRealtimeChat(initialMode = 'video') {
     messages: chatMessages[mode],
     sendMessage,
     message,
-    setMessage,
+    setMessage: handleMessageChange,
+    strangerTyping,
     setPreparedLocalStream,
     localStream,
     remoteStream,

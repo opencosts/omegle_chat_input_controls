@@ -129,12 +129,9 @@ export function useMediaPermissions() {
     && stream.getVideoTracks().some((track) => track.readyState === 'live')
     && stream.getAudioTracks().some((track) => track.readyState === 'live'),
   );
-  const canStart = ready && cameraOn && microphoneOn;
-
   return {
     stream,
     ready,
-    canStart,
     cameraGranted,
     microphoneGranted,
     cameraOn,

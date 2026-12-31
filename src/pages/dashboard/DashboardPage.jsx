@@ -53,7 +53,7 @@ export default function DashboardPage({ mode = 'text' }) {
     ) : null,
     startNextConnection: async () => {
       if (mode === 'video') {
-        const stream = media.canStart ? media.stream : await media.retry();
+        const stream = media.ready ? media.stream : await media.retry();
         if (!stream) return;
         chat.setPreparedLocalStream(stream);
       }

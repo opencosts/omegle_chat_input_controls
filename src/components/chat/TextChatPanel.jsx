@@ -1,15 +1,15 @@
 import { useEffect, useRef } from 'react';
 
-export default function TextChatPanel({ mode, messages }) {
+export default function TextChatPanel({ mode, messages, strangerTyping = false }) {
   const panelRef = useRef(null);
   const showPanel = true;
   const isVideoChat = mode === 'video';
 
   useEffect(() => {
-    if (messages.length > 0) {
+    if (messages.length > 0 || strangerTyping) {
       panelRef.current?.scrollTo({ top: panelRef.current.scrollHeight, behavior: 'smooth' });
     }
-  }, [messages]);
+  }, [messages, strangerTyping]);
 
   return (
     <div
@@ -17,7 +17,7 @@ export default function TextChatPanel({ mode, messages }) {
       ref={panelRef}
     >
       {isVideoChat && <div className="video-chat-heading">Chat</div>}
-      {messages.length === 0 && (
+      {messages.length === 0 && !strangerTyping && (
         <div className="text-empty">
           <div className="empty-icon">
             <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -35,6 +35,7 @@ export default function TextChatPanel({ mode, messages }) {
           <div className="message-text">{message.text}</div>
         </div>
       ))}
+      {strangerTyping && <div className="typing-indicator" role="status">Stranger is typing…</div>}
     </div>
   );
 }
