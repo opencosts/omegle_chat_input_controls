@@ -1,10 +1,12 @@
 import axios from 'axios';
 import { getApiErrorMessage } from '../../utils/apiErrors.js';
+import { getApiBaseUrl } from './apiBaseUrl.js';
 
 const apiClient = axios.create({
-  baseURL: import.meta.env.VITE_DIRECT_API === 'true'
-    ? import.meta.env.VITE_API_BASE_URL
-    : '/api',
+  baseURL: getApiBaseUrl(
+    import.meta.env.VITE_DIRECT_API === 'true',
+    import.meta.env.VITE_API_BASE_URL,
+  ),
 });
 
 apiClient.interceptors.request.use((config) => {

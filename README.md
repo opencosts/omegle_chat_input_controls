@@ -9,6 +9,11 @@ A responsive React + Vite chat application with dedicated home, video chat, and 
 3. Start the development server with `npm run dev`.
 4. Create a production build with `npm run build`.
 
+For a separately hosted backend, set `VITE_DIRECT_API=true`,
+`VITE_API_BASE_URL`, and `VITE_SOCKET_URL` to the backend origin (for example,
+`https://api.example.com`). The frontend appends `/api` to the API origin;
+rebuild and redeploy the frontend after changing these build-time variables.
+
 ## Structure
 
 - `src/components/` contains reusable layout, chat, and common UI components.

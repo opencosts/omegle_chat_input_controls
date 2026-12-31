@@ -1,11 +1,11 @@
 import axios from 'axios';
-
-const apiBase = import.meta.env.VITE_DIRECT_API === 'true'
-  ? import.meta.env.VITE_API_BASE_URL
-  : '/api';
+import { getApiBaseUrl } from './api/apiBaseUrl.js';
 
 const adminApi = axios.create({
-  baseURL: apiBase,
+  baseURL: getApiBaseUrl(
+    import.meta.env.VITE_DIRECT_API === 'true',
+    import.meta.env.VITE_API_BASE_URL,
+  ),
   withCredentials: true,
 });
 
