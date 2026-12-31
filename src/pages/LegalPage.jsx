@@ -86,7 +86,7 @@ const LEGAL_PAGES = {
         heading: 'Changes and legal details',
         paragraphs: [
           'We may revise these terms or discontinue features. Updated terms will be posted on this page with a revised effective date.',
-          'Before publication, the service operator’s legal name, governing jurisdiction, and monitored contact address must be added here. Nothing in these terms limits rights that cannot be limited under applicable law.',
+          'The service is operated under the name OmegleFriends. For privacy or safety questions, contact info@omeglefriends.com. Nothing in these terms limits rights that cannot be limited under applicable law.',
         ],
       },
     ],
@@ -119,7 +119,7 @@ const LEGAL_PAGES = {
       {
         heading: 'Cookies and Google Tag Manager',
         paragraphs: [
-          'The site loads a Google Tag Manager container. Cookies or similar storage used by Google or other third-party tags depend on the tags currently published in that container. The active tag list has not been confirmed for this draft, so it must be reviewed and described before this policy is finalized.',
+          'The site loads Google Tag Manager container GTM-K8JC2HFM. Google Analytics 4 measurement ID G-7Y38T7M7DC has been observed sending events. Other tags currently published in the container have not been verified, so the complete list of third-party providers and their use of cookies or similar storage still needs review.',
           'The guest session and age confirmation described above use sessionStorage, not cookies. If you use the separate administrator area, authentication may use an HTTP-only session cookie.',
           'You can manage or clear browser storage and cookies in your browser settings. Blocking storage may prevent some site features from working.',
         ],
@@ -128,14 +128,14 @@ const LEGAL_PAGES = {
         heading: 'Service providers and disclosure',
         paragraphs: [
           'The service processes information through its hosting, API, database, and real-time connection infrastructure to operate chat and, if enabled, activity tracking. Technical infrastructure may process connection data needed to deliver and protect the service.',
-          'Information may also be disclosed when required by law or when reasonably necessary to protect the service or another person. The active third-party tag providers and applicable transfer details must be confirmed before this draft is finalized.',
+          'Information may also be disclosed when required by law or when reasonably necessary to protect the service or another person. Google Analytics 4 is currently confirmed; any additional third-party tags and applicable transfer details have not yet been verified.',
         ],
       },
       {
         heading: 'Your choices and requests',
         paragraphs: [
           'Use the in-app Privacy controls to view tracking availability, grant or revoke optional tracking consent, and delete identifiable tracking records by turning tracking off. You can also close the browser tab to clear sessionStorage.',
-          'The operator’s legal identity, jurisdiction, and monitored privacy contact email have not been supplied. Add those details and instructions for other privacy requests before publishing this policy.',
+          'For privacy requests or safety concerns, contact info@omeglefriends.com. The operator’s registered legal identity and governing jurisdiction have not been confirmed and should be verified before treating this policy as final.',
         ],
       },
       {
@@ -163,9 +163,9 @@ export default function LegalPage({ documentKey }) {
       <main className="legal-page">
         <Link className="legal-back-link" to="/">← OmegleFriends.com home</Link>
         <div className="legal-draft-notice" role="note">
-          Draft: operator, jurisdiction, contact, and active tag details have not
-          been confirmed. Complete these details before treating this page as a
-          final legal policy.
+          Draft: the operator’s registered legal identity and governing
+          jurisdiction, along with the complete active tag list, still need
+          verification before this can be treated as a final legal policy.
         </div>
         <span className="legal-kicker">OMEGLEFRIENDS.COM · EFFECTIVE 31 DECEMBER 2026</span>
         <h1>{page.title}</h1>
@@ -177,9 +177,9 @@ export default function LegalPage({ documentKey }) {
           </section>
         ))}
         <section className="legal-operator-placeholder">
-          <h2>Operator and contact details — required before publication</h2>
-          <p>Legal operator: [Add the operator’s legal name and country or region.]</p>
-          <p>Privacy and safety contact: [Add a monitored public email address.]</p>
+          <h2>Operator and contact</h2>
+          <p>Service operator: OmegleFriends.</p>
+          <p>Privacy and safety contact: <a href="mailto:info@omeglefriends.com">info@omeglefriends.com</a></p>
         </section>
         <nav className="legal-related-links" aria-label="Related legal pages">
           {LEGAL_LINKS.filter((link) => link.to !== pathname).map((link) => (

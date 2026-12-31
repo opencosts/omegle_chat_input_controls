@@ -973,7 +973,6 @@ body,
   margin: 0 auto;
 }
 
-.home-info-section,
 .home-how-section,
 .home-safety-section,
 .home-faq-section,
@@ -982,7 +981,6 @@ body,
   margin: 0 auto;
 }
 
-.home-info-section,
 .home-how-section,
 .home-safety-section,
 .home-faq-section {
@@ -999,12 +997,6 @@ body,
 .home-how-copy > p,
 .home-safety-section p { color: #777c8f; font-size: 13px; line-height: 1.8; }
 .home-section-heading p { margin: 0; }
-.home-info-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 15px; }
-.home-info-grid article { padding: 22px; border: 1px solid #e9eaf2; border-radius: 16px; background: #fff; }
-.home-info-grid h3 { margin: 0; color: #303449; font: 750 16px/1.4 Manrope,sans-serif; }
-.home-info-grid p { min-height: 78px; margin: 10px 0 17px; color: #7f8497; font-size: 11px; line-height: 1.75; }
-.home-info-grid a { color: #6257dc; font-size: 10px; font-weight: 700; text-decoration: none; }
-.home-info-grid a:hover,.home-footer a:hover { text-decoration: underline; }
 .home-how-section { display: grid; grid-template-columns: minmax(0,1fr) minmax(240px,.9fr); align-items: center; gap: 34px; }
 .home-how-copy h2 { margin-bottom: 17px; }
 .home-how-copy ol { display: grid; gap: 13px; margin: 0; padding-left: 19px; color: #777c8f; font-size: 12px; line-height: 1.7; }
@@ -1029,6 +1021,7 @@ body,
 .home-footer > a { color: #44485d; font-size: 11px; font-weight: 800; text-decoration: none; }
 .home-footer nav { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 12px; }
 .home-footer nav a { color: #777c8f; text-decoration: none; }
+.home-footer nav a:hover { text-decoration: underline; }
 .home-footer > span { grid-column: 1 / -1; }
 
 .chat-page-workspace {
@@ -1131,14 +1124,10 @@ body,
     margin-top: 17px;
     font-size: 10px;
   }
-  .home-info-section,
   .home-how-section,
   .home-safety-section,
   .home-faq-section { padding-top: 38px; padding-bottom: 38px; }
-  .home-info-grid,
   .home-how-section { grid-template-columns: 1fr; }
-  .home-info-grid article { padding: 18px; }
-  .home-info-grid p { min-height: 0; }
   .home-how-section { gap: 22px; }
   .home-illustration { max-width: 420px; margin: 0 auto; }
   .home-safety-section { padding-right: 18px; padding-left: 18px; }

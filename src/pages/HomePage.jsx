@@ -62,7 +62,7 @@ export default function HomePage() {
       <main className="home-content">
         <section className="home-hero" aria-labelledby="home-title">
           <p className="home-eyebrow"><span /> A fresh conversation, whenever you feel like one</p>
-          <h1 id="home-title">Random video chat,<br /><span>without the awkward setup.</span></h1>
+          <h1 id="home-title">Random video chat,<br /><span>without the awkward setup..</span></h1>
           <p className="home-intro">
             OmegleFriends.com helps you meet new people through a spontaneous video or text
             conversation. Pick the way you want to chat and start when you are ready.
@@ -93,35 +93,6 @@ export default function HomePage() {
         </section>
 
         <AdSenseSlot />
-
-        <section className="home-info-section" aria-labelledby="meet-people-title">
-          <div className="home-section-heading">
-            <span className="home-section-kicker">TWO WAYS TO CONNECT</span>
-            <h2 id="meet-people-title">Meet new people by video or text</h2>
-            <p>
-              Some days you want to see a friendly face; other days, a few lines of chat feel
-              easier. OmegleFriends gives you both options, so you can choose what feels comfortable.
-            </p>
-          </div>
-          <div className="home-info-grid">
-            <article>
-              <h3>Random video calling, on your terms</h3>
-              <p>
-                Start a video search when you are ready. Your browser asks for camera and microphone
-                access together, and you can stop the search or leave a conversation at any time.
-              </p>
-              <Link to="/video">Go to random video chat <span aria-hidden="true">→</span></Link>
-            </article>
-            <article>
-              <h3>Talk to strangers online with text</h3>
-              <p>
-                Prefer to keep your camera off? Text chat lets you say hello first and decide how
-                much you want to share as the conversation unfolds.
-              </p>
-              <Link to="/text">Open free text chat <span aria-hidden="true">→</span></Link>
-            </article>
-          </div>
-        </section>
 
         <section className="home-how-section" id="how-it-works" aria-labelledby="how-title">
           <div className="home-how-copy">
@@ -176,7 +147,6 @@ export default function HomePage() {
         <footer className="home-footer">
           <Link to="/" aria-label="OmegleFriends.com homepage">OmegleFriends.com</Link>
           <nav aria-label="Helpful links">
-            <Link to="/video">Random video chat</Link>
             <Link to="/community-guidelines">Community Guidelines</Link>
             <Link to="/terms">Terms &amp; Conditions</Link>
             <Link to="/privacy">Cookie &amp; Privacy Policy</Link>
