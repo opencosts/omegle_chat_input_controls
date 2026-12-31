@@ -12,7 +12,12 @@ A responsive React + Vite chat application with dedicated home, video chat, and 
 For a separately hosted backend, set `VITE_DIRECT_API=true`,
 `VITE_API_BASE_URL`, and `VITE_SOCKET_URL` to the backend origin (for example,
 `https://api.example.com`). The frontend appends `/api` to the API origin;
-rebuild and redeploy the frontend after changing these build-time variables.
+keep `VITE_SOCKET_URL` as the bare origin (without `/api` or `/socket.io`).
+Rebuild and redeploy the frontend after changing these build-time variables.
+
+When deploying to Apache/LiteSpeed hosting, the included `public/.htaccess`
+rewrites client-side routes such as `/video` and `/text` to `index.html`, so
+direct visits and refreshes load the React app.
 
 ## Structure
 
