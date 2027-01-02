@@ -202,7 +202,16 @@ export default function useAdminConsole() {
       setAuth({ configured: true, authenticated: true, admin: response.data.data });
       setPassword('');
     } catch (loginRequestError) {
-      setLoginError(loginRequestError.response?.data?.message || 'Sign-in failed.');
+      const response = loginRequestError.response;
+      const responseData = response?.data;
+      const responseMessage = responseData?.message || responseData?.error?.message;
+      setLoginError(
+        typeof responseMessage === 'string' && responseMessage.trim()
+          ? responseMessage
+          : response
+            ? `Admin sign-in failed (HTTP ${response.status}).`
+            : 'Could not reach the admin server. Check the API connection and try again.',
+      );
     } finally {
       setLoginBusy(false);
     }
