@@ -86,7 +86,7 @@ const LEGAL_PAGES = {
         heading: 'Changes and legal details',
         paragraphs: [
           'We may revise these terms or discontinue features. Updated terms will be posted on this page with a revised effective date.',
-          'The service is operated under the name OmegleFriends. For privacy or safety questions, contact info@omeglefriends.com. Nothing in these terms limits rights that cannot be limited under applicable law.',
+          'Nothing in these terms limits rights that cannot be limited under applicable law.',
         ],
       },
     ],
@@ -141,7 +141,6 @@ const LEGAL_PAGES = {
         heading: 'Your choices and requests',
         paragraphs: [
           'Use the in-app Privacy controls to view tracking availability, grant or revoke optional tracking consent, and delete optional identifiable analytics records by turning tracking off. Security IP history is separate and retained for up to 90 days. You can also close the browser tab to clear sessionStorage.',
-          'For privacy requests or safety concerns, contact info@omeglefriends.com. The operator’s registered legal identity and governing jurisdiction have not been confirmed and should be verified before treating this policy as final.',
         ],
       },
       {
@@ -168,11 +167,6 @@ export default function LegalPage({ documentKey }) {
     <AppShell className="legal-shell">
       <main className="legal-page">
         <Link className="legal-back-link" to="/">← OmegleFriends.com home</Link>
-        <div className="legal-draft-notice" role="note">
-          Draft: the operator’s registered legal identity and governing
-          jurisdiction, along with the complete active tag list, still need
-          verification before this can be treated as a final legal policy.
-        </div>
         <span className="legal-kicker">OMEGLEFRIENDS.COM · EFFECTIVE 31 DECEMBER 2026</span>
         <h1>{page.title}</h1>
         <p className="legal-intro">{page.intro}</p>
@@ -182,11 +176,6 @@ export default function LegalPage({ documentKey }) {
             {section.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
           </section>
         ))}
-        <section className="legal-operator-placeholder">
-          <h2>Operator and contact</h2>
-          <p>Service operator: OmegleFriends.</p>
-          <p>Privacy and safety contact: <a href="mailto:info@omeglefriends.com">info@omeglefriends.com</a></p>
-        </section>
         <nav className="legal-related-links" aria-label="Related legal pages">
           {LEGAL_LINKS.filter((link) => link.to !== pathname).map((link) => (
             <Link key={link.to} to={link.to}>{link.label}</Link>

@@ -64,24 +64,6 @@
   font-size: 16px !important;
 }
 
-.legal-draft-notice,
-.legal-operator-placeholder {
-  padding: 16px 18px;
-  border: 1px solid #f2dba1;
-  border-radius: 12px;
-  background: #fff9e9;
-  color: #6b5522;
-  font-size: 13px;
-}
-
-.legal-operator-placeholder h2 {
-  margin-top: 0;
-}
-
-.legal-operator-placeholder p {
-  margin-bottom: 0;
-}
-
 .legal-related-links {
   display: flex;
   flex-wrap: wrap;
