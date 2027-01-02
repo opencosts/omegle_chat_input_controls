@@ -9,7 +9,7 @@ export default function Header({ mode, onlineCount, privacyReady }) {
   return (
     <header className="topbar">
       <Link className="brand" to="/" aria-label="OmegleFriends.com home">
-        <span className="brand-mark">o</span>
+        <img className="brand-mark" src="/brand-mark.svg" alt="" width="35" height="35" />
         <span>OmegleFriends<span className="brand-dot">.</span></span>
       </Link>
       <div className="topbar-right">

@@ -1421,3 +1421,12 @@ body,
     font-size: 10px;
   }
 }
+
+.brand-mark {
+  display: block;
+  flex: none;
+  background: transparent;
+  border-radius: 0;
+  object-fit: contain;
+  transform: none;
+}
