@@ -5,18 +5,21 @@ import { trackPageView } from '../../services/analytics.js';
 const SITE_ORIGIN = 'https://omeglefriends.com';
 const ROUTE_METADATA = {
   '/': {
-    title: 'OmegleFriends.com | Random Video Chat & Free Stranger Chat',
-    description: 'Meet new people with free random video chat or text. Talk to strangers online in a spontaneous conversation—no profile or long setup needed.',
+    title: 'Omegle Alternative | Random Video Chat | OmegleFriends',
+    description: 'Looking for an Omegle alternative? Talk to strangers online with free random video chat or text. Meet new people online and make friends—no profile needed.',
+    keywords: 'Omegle alternative, talk to strangers online, random video chat, meet new people online, stranger chat online, free online video chat, make friends online',
     robots: 'index,follow',
   },
   '/video': {
-    title: 'Random Video Chat | OmegleFriends.com',
-    description: 'Start a random video call with someone new on OmegleFriends.com. Camera and microphone are requested together when you choose to begin.',
+    title: 'Free Online Video Chat | Random Video Chat | OmegleFriends',
+    description: 'Meet new people online with free online video chat on OmegleFriends. Start a random video chat when ready; camera and microphone access are requested only then.',
+    keywords: 'Omegle alternative, random video chat, free online video chat, meet new people online, make friends online',
     robots: 'index,follow',
   },
   '/text': {
-    title: 'Free Stranger Text Chat | OmegleFriends.com',
-    description: 'Talk to strangers online without turning on your camera. Start a free text chat and meet someone new at your own pace.',
+    title: 'Talk to Strangers Online | Stranger Chat | OmegleFriends',
+    description: 'Use OmegleFriends for stranger chat online: talk to strangers online by text, meet new people, and make friends online at your own pace—no camera needed.',
+    keywords: 'Omegle alternative, talk to strangers online, stranger chat online, meet new people online, make friends online',
     robots: 'index,follow',
   },
   '/community-guidelines': {
@@ -67,11 +70,13 @@ export default function SiteMetadata() {
     const description = isAdmin
       ? 'Administrator console for OmegleFriends.com.'
       : page.description;
+    const keywords = isAdmin ? '' : page.keywords || '';
     const robots = isAdmin ? 'noindex,nofollow' : page.robots;
     const canonical = `${SITE_ORIGIN}${isAdmin ? '/admin' : pathname}`;
 
     document.title = title;
     setMeta('name', 'description', description);
+    setMeta('name', 'keywords', keywords);
     setMeta('name', 'robots', robots);
     setMeta('property', 'og:title', title);
     setMeta('property', 'og:description', description);

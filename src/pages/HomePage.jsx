@@ -64,8 +64,9 @@ export default function HomePage() {
           <p className="home-eyebrow"><span /> A fresh conversation, whenever you feel like one</p>
           <h1 id="home-title">Random video chat,<br /><span>without the awkward setup..</span></h1>
           <p className="home-intro">
-            OmegleFriends.com helps you meet new people through a spontaneous video or text
-            conversation. Pick the way you want to chat and start when you are ready.
+            Looking for an Omegle alternative? Meet new people online with random video chat or
+            text on OmegleFriends.com. Start a free online video chat, talk to strangers online,
+            or make friends at your own pace.
           </p>
           <div className="chat-choice-grid">
             <Link className="chat-choice-card video-choice" to="/video">
