@@ -76,15 +76,7 @@ export default function AdminConsole() {
     return <main className="admin-gate"><div className="admin-gate-card"><AdminGateBrand /><h1>Admin access unavailable</h1><p>{authError}</p></div></main>;
   }
   if (!auth) {
-    return (
-      <main className="admin-gate" aria-busy="true" aria-live="polite">
-        <div className="admin-gate-card">
-          <AdminGateBrand />
-          <span className="admin-kicker">SECURE ADMIN AREA</span>
-          <div className="admin-gate-loading"><span className="admin-loader" /><p>Checking administrator access…</p></div>
-        </div>
-      </main>
-    );
+    return null;
   }
   if (!auth.configured || !auth.authenticated) {
     return (
