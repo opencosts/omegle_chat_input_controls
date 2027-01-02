@@ -110,7 +110,7 @@ function ActiveUsersSection({ data, page, setPage, openUser }) {
           </tr>
         ))}
       </AdminTable>
-      <p className="admin-map-note">Online status requires an authenticated heartbeat within the last 60 seconds. IP and approximate location are shown only when tracking consent is active.</p>
+      <p className="admin-map-note">Online status requires an authenticated heartbeat within the last 60 seconds. Public IP history is encrypted and retained for security for up to 90 days; approximate location depends on the local GeoIP database.</p>
       <Pagination data={data} page={page} setPage={setPage} />
     </section>
   );
@@ -208,7 +208,7 @@ function StrangerDirectory({
           </tr>
         ))}
       </AdminTable>
-      <p className="admin-map-note">IP addresses are encrypted at rest and visible only to administrators. Location is approximate; records require user consent and expire automatically.</p>
+      <p className="admin-map-note">IP addresses are encrypted at rest and visible only to administrators for security purposes. IP history expires within 90 days; location is approximate and depends on the local GeoIP database.</p>
       <Pagination data={data} page={page} setPage={setPage} />
     </>
   );

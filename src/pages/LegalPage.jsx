@@ -93,7 +93,7 @@ const LEGAL_PAGES = {
   },
   privacy: {
     title: 'Cookie & Privacy Policy',
-    intro: 'This policy describes the information used to run guest chat, the optional activity tracking controls, and the browser storage and third-party tags used by the site.',
+    intro: 'This policy describes information used to run and protect guest chat, optional activity tracking controls, and the browser storage and third-party tags used by the site.',
     sections: [
       {
         heading: 'Guest sessions and browser storage',
@@ -110,10 +110,16 @@ const LEGAL_PAGES = {
         ],
       },
       {
+        heading: 'Security IP logging',
+        paragraphs: [
+          'For security and operational necessity—including fraud, spam, bot and abuse prevention, suspicious activity monitoring, session security, and protection of the service and its users—the server processes the direct network IP address for each guest socket session independently of optional activity tracking. The encrypted IP is associated with the guest and session identifiers and connection/last-seen timestamps, and is retained for no more than 90 days before automatic deletion. Authorized administrators may access it for these purposes. Approximate IP geolocation may be derived using a locally hosted GeoIP database; it is not an exact address and the service does not request device location.',
+        ],
+      },
+      {
         heading: 'Optional activity tracking',
         paragraphs: [
-          'Chat works without activity tracking. If tracking is available on the server, you can turn it on in Privacy controls. When enabled, the service may record connection times, chat type and duration, guest or participant identifiers, an encrypted IP address, and broad browser, operating-system, and device categories. A locally configured GeoIP database may be used to estimate an approximate location from the IP address; the app does not request device location.',
-          'Identifiable tracking records are retained for up to 30 days. Conversation metadata may be retained for up to 90 days. You can turn tracking off in Privacy controls; revoking consent deletes your identifiable tracking records. The tracking setting does not control third-party tags loaded through Google Tag Manager.',
+          'Chat works without optional activity tracking. If tracking is available on the server, you can turn it on in Privacy controls. When enabled, the service may additionally record connection times, chat type and duration, guest or participant identifiers, approximate location metadata, and broad browser, operating-system, and device categories. Optional identifiable tracking records are retained for up to 30 days. Conversation metadata may be retained for up to 90 days.',
+          'You can turn optional tracking off in Privacy controls; revoking consent deletes its identifiable analytics records. It does not delete the separate security IP history described above, which has a maximum 90-day retention. The tracking setting does not control third-party tags loaded through Google Tag Manager.',
         ],
       },
       {
@@ -134,7 +140,7 @@ const LEGAL_PAGES = {
       {
         heading: 'Your choices and requests',
         paragraphs: [
-          'Use the in-app Privacy controls to view tracking availability, grant or revoke optional tracking consent, and delete identifiable tracking records by turning tracking off. You can also close the browser tab to clear sessionStorage.',
+          'Use the in-app Privacy controls to view tracking availability, grant or revoke optional tracking consent, and delete optional identifiable analytics records by turning tracking off. Security IP history is separate and retained for up to 90 days. You can also close the browser tab to clear sessionStorage.',
           'For privacy requests or safety concerns, contact info@omeglefriends.com. The operator’s registered legal identity and governing jurisdiction have not been confirmed and should be verified before treating this policy as final.',
         ],
       },

@@ -35,7 +35,7 @@ const faqs = [
   },
   {
     question: 'Does OmegleFriends.com store messages or video?',
-    answer: 'Chat messages, audio, and video are not stored by the app. Optional tracking, when enabled by a user, records limited connection metadata and encrypted IP details for up to 30 days.',
+    answer: 'Chat messages, audio, and video are not stored by the app. For security and abuse prevention, encrypted connection IP records may be retained for up to 90 days. Separate optional analytics can be enabled in Privacy controls and is retained for up to 30 days.',
   },
   {
     question: 'Is random video chat completely anonymous?',

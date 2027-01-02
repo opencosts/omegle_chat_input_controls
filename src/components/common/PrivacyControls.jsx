@@ -78,7 +78,7 @@ export default function PrivacyControls({ ready }) {
       setConsent(activityTracking);
       setNotice(activityTracking
         ? 'Optional connection tracking is enabled.'
-        : 'Tracking is off and your identifiable tracking records were deleted.');
+        : `Optional tracking is off and its analytics records were deleted.${config?.securityIpLoggingAvailable ? ' Separate security IP history remains for up to 90 days.' : ''}`);
     } catch (saveError) {
       setError(saveError.message || 'Your tracking choice could not be saved.');
     } finally {
@@ -136,17 +136,19 @@ export default function PrivacyControls({ ready }) {
               </button>
             </div>
             <p className="privacy-controls-copy" id="privacy-dialog-description">
-              Chat works without tracking. If enabled, connection times, chat type and duration, participant
-              IDs, browser/device details, and encrypted IP addresses are saved for up to {config?.identifiableRetentionDays || 30} days; conversation metadata is retained for up to {config?.conversationRetentionDays || 90} days. IP-derived
-              city, region, country and network details are approximate. We never request
-              your device location. Messages, audio, and video are never stored.
+              {config?.securityIpLoggingAvailable
+                ? `For security and abuse prevention, the server separately stores an encrypted direct network IP linked to this guest session for up to ${config.securityIpRetentionDays || 90} days, regardless of this optional analytics setting. `
+                : ''}
+              Chat works without optional tracking. If enabled, connection times, chat type and duration, participant
+                IDs, approximate location metadata, and browser/device categories are saved for up to {config?.identifiableRetentionDays || 30} days; conversation metadata is retained for up to {config?.conversationRetentionDays || 90} days. IP-derived
+              location is approximate. We never request your device location. Messages, audio, and video are never stored.
             </p>
             {!config && !error && <p className="privacy-controls-copy">Loading privacy settings…</p>}
             {config?.trackingAvailable ? (
               consent ? (
                 <div className="privacy-controls-actions">
                   <button type="button" className="privacy-secondary" disabled={busy} onClick={() => saveConsent(false)}>
-                    {busy ? 'Saving…' : 'Turn off tracking and delete my records'}
+                    {busy ? 'Saving…' : 'Turn off optional tracking and delete its records'}
                   </button>
                 </div>
               ) : (
@@ -157,7 +159,7 @@ export default function PrivacyControls({ ready }) {
                 </div>
               )
             ) : config ? (
-              <p className="privacy-controls-copy">This server has not enabled tracking. No activity data is saved.</p>
+              <p className="privacy-controls-copy">Optional analytics tracking is unavailable. Separate security IP logging, if configured, is described above and in the Privacy Policy.</p>
             ) : null}
             {notice && <p className="privacy-notice" role="status">{notice}</p>}
             {error && <p className="privacy-error" role="alert">{error}</p>}

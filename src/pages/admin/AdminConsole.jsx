@@ -153,7 +153,7 @@ export default function AdminConsole() {
 
         <main className="admin-content">
           <div className="admin-page-heading">
-            <div><span className="admin-kicker">PRIVACY-FIRST OPERATIONS</span><h1>{title}</h1><p>Monitor consented usage and conversation metadata. Private message and media contents are never stored.</p></div>
+            <div><span className="admin-kicker">PRIVACY-FIRST OPERATIONS</span><h1>{title}</h1><p>Monitor security events and consented analytics. Private message and media contents are never stored.</p></div>
             {['/admin', '/admin/users', '/admin/conversations', '/admin/analytics'].includes(section) && (
               <DateFilter
                 preset={preset}
