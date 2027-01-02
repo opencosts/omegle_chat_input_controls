@@ -105,6 +105,12 @@ export function useRealtimeChat(initialMode = 'video') {
         heartbeatTimer = window.setInterval(sendHeartbeat, 20_000);
 
         socket.on('connect_error', (connectError) => {
+          const diagnosticCode = connectError.data?.code;
+          if (typeof diagnosticCode === 'string' && diagnosticCode.startsWith('SECURITY_IP_')) {
+            console.error('[chat] Required IP capture rejected the guest connection', {
+              code: diagnosticCode,
+            });
+          }
           setError(connectError.message || 'Could not connect to the chat server.');
         });
         socket.on('connect', () => setError(''));
