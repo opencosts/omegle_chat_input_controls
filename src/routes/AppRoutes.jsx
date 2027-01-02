@@ -6,6 +6,7 @@ import LegalPage from '../pages/LegalPage.jsx';
 import TextChatPage from '../pages/TextChatPage.jsx';
 import VideoChatPage from '../pages/VideoChatPage.jsx';
 import AdminErrorBoundary from '../components/common/AdminErrorBoundary.jsx';
+import AdminGateBrand from '../pages/admin/components/AdminGateBrand.jsx';
 
 const AdminConsole = lazy(() => import('../pages/admin/AdminConsole.jsx'));
 
@@ -22,7 +23,15 @@ export default function AppRoutes() {
         path="/admin/*"
         element={(
           <AdminErrorBoundary>
-            <Suspense fallback={<main className="admin-gate"><p>Loading the admin console…</p></main>}>
+            <Suspense fallback={(
+              <main className="admin-gate" aria-busy="true" aria-live="polite">
+                <div className="admin-gate-card">
+                  <AdminGateBrand />
+                  <span className="admin-kicker">SECURE ADMIN AREA</span>
+                  <div className="admin-gate-loading"><span className="admin-loader" /><p>Preparing secure sign-in…</p></div>
+                </div>
+              </main>
+            )}>
               <AdminConsole />
             </Suspense>
           </AdminErrorBoundary>

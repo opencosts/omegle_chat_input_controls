@@ -2,19 +2,11 @@ import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import '../../assets/css/admin.css';
 import AdminDetails from './components/AdminDetails.jsx';
+import AdminGateBrand from './components/AdminGateBrand.jsx';
 import AdminSections from './components/AdminSections.jsx';
 import { DateFilter } from './components/AdminUi.jsx';
 import { navigation } from './adminUtils.js';
 import useAdminConsole from './hooks/useAdminConsole.js';
-
-function AdminGateBrand() {
-  return (
-    <div className="admin-gate-brand">
-      <span className="admin-brand-mark">S</span>
-      <span>Stranger<span className="admin-brand-dot">.</span><small>ADMIN CONSOLE</small></span>
-    </div>
-  );
-}
 
 export default function AdminConsole() {
   useEffect(() => {
@@ -84,7 +76,15 @@ export default function AdminConsole() {
     return <main className="admin-gate"><div className="admin-gate-card"><AdminGateBrand /><h1>Admin access unavailable</h1><p>{authError}</p></div></main>;
   }
   if (!auth) {
-    return <main className="admin-gate"><div className="admin-gate-card"><span className="admin-loader" /><p>Checking administrator access…</p></div></main>;
+    return (
+      <main className="admin-gate" aria-busy="true" aria-live="polite">
+        <div className="admin-gate-card">
+          <AdminGateBrand />
+          <span className="admin-kicker">SECURE ADMIN AREA</span>
+          <div className="admin-gate-loading"><span className="admin-loader" /><p>Checking administrator access…</p></div>
+        </div>
+      </main>
+    );
   }
   if (!auth.configured || !auth.authenticated) {
     return (

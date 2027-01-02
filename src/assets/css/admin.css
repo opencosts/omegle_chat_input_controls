@@ -151,6 +151,8 @@
 .admin-gate-card { width: min(460px,100%); display: flex; flex-direction: column; align-items: flex-start; gap: 13px; padding: 36px; border: 1px solid var(--admin-line); border-radius: 20px; background: white; box-shadow: 0 16px 45px #25294712; }
 .admin-gate-brand { display: flex; align-items: center; gap: 11px; margin-bottom: 3px; color: var(--admin-ink); font: 800 16px Manrope,sans-serif; letter-spacing: -.5px; }
 .admin-gate-brand small { display: block; margin-top: 3px; color: #a0a5b5; font: 700 8px 'DM Sans',sans-serif; letter-spacing: 1.2px; }
+.admin-gate-loading { display: flex; align-items: center; gap: 9px; color: #7e8598; font-size: 11px; }
+.admin-gate-loading p { margin: 0; }
 .admin-gate-card h1 { margin: 0; font: 800 25px Manrope,sans-serif; letter-spacing: -.7px; }
 .admin-gate-card p { margin: 0 0 4px; color: #7e8598; font-size: 12px; line-height: 1.65; }
 .admin-gate-card > a { color: #6257dc; font-size: 11px; text-decoration: none; }
