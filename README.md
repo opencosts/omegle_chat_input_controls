@@ -46,7 +46,8 @@ also queues `chat_start`, `stranger_connected`, `chat_ended`, and
 addresses, and message contents. Verify the published setup with GTM Preview
 and GA4 DebugView.
 
-The homepage AdSense slot uses publisher `ca-pub-7370480161356717` and ad unit
-`5`. Keep `VITE_ADSENSE_APPROVED=true` only while the site is approved by Google;
-the ad script and slot are not rendered unless approval and both IDs are present
-and valid. Configure the same values in the deployment environment.
+The AdSense verification script for publisher `ca-pub-7370480161356717` is
+included in the document head. The homepage ad unit (`5`) renders only when
+`VITE_ADSENSE_APPROVED=true` and both publisher and slot IDs are valid. Configure
+the same values in the deployment environment, and keep approval enabled only
+while Google has approved the site.

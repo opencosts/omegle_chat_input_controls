@@ -6,11 +6,13 @@
   min-height: 100%;
   overflow: auto;
 }
-.admin-app {
+.admin-app,.admin-gate {
   --admin-ink: #1b2033;
   --admin-muted: #82899c;
   --admin-line: #e9ebf2;
   --admin-purple: #695cf0;
+}
+.admin-app {
   min-height: 100dvh;
   display: grid;
   grid-template-columns: 250px minmax(0, 1fr);
@@ -147,6 +149,8 @@
 .admin-analytics-list { grid-column: 1 / -1; }
 .admin-gate { min-height: 100dvh; display: grid; place-items: center; padding: 18px; background: radial-gradient(ellipse at 15% 10%,#eeedff 0,transparent 45%),#f7f8fc; font-family: 'DM Sans',sans-serif; }
 .admin-gate-card { width: min(460px,100%); display: flex; flex-direction: column; align-items: flex-start; gap: 13px; padding: 36px; border: 1px solid var(--admin-line); border-radius: 20px; background: white; box-shadow: 0 16px 45px #25294712; }
+.admin-gate-brand { display: flex; align-items: center; gap: 11px; margin-bottom: 3px; color: var(--admin-ink); font: 800 16px Manrope,sans-serif; letter-spacing: -.5px; }
+.admin-gate-brand small { display: block; margin-top: 3px; color: #a0a5b5; font: 700 8px 'DM Sans',sans-serif; letter-spacing: 1.2px; }
 .admin-gate-card h1 { margin: 0; font: 800 25px Manrope,sans-serif; letter-spacing: -.7px; }
 .admin-gate-card p { margin: 0 0 4px; color: #7e8598; font-size: 12px; line-height: 1.65; }
 .admin-gate-card > a { color: #6257dc; font-size: 11px; text-decoration: none; }

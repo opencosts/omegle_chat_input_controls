@@ -7,6 +7,15 @@ import { DateFilter } from './components/AdminUi.jsx';
 import { navigation } from './adminUtils.js';
 import useAdminConsole from './hooks/useAdminConsole.js';
 
+function AdminGateBrand() {
+  return (
+    <div className="admin-gate-brand">
+      <span className="admin-brand-mark">S</span>
+      <span>Stranger<span className="admin-brand-dot">.</span><small>ADMIN CONSOLE</small></span>
+    </div>
+  );
+}
+
 export default function AdminConsole() {
   useEffect(() => {
     document.documentElement.classList.add('admin-document');
@@ -72,7 +81,7 @@ export default function AdminConsole() {
   } = admin;
 
   if (authError) {
-    return <main className="admin-gate"><div className="admin-gate-card"><h1>Admin access unavailable</h1><p>{authError}</p></div></main>;
+    return <main className="admin-gate"><div className="admin-gate-card"><AdminGateBrand /><h1>Admin access unavailable</h1><p>{authError}</p></div></main>;
   }
   if (!auth) {
     return <main className="admin-gate"><div className="admin-gate-card"><span className="admin-loader" /><p>Checking administrator access…</p></div></main>;
@@ -81,7 +90,7 @@ export default function AdminConsole() {
     return (
       <main className="admin-gate">
         <div className="admin-gate-card">
-          <div className="admin-brand-mark">S</div>
+          <AdminGateBrand />
           <span className="admin-kicker">SECURE ADMIN AREA</span>
           <h1>{auth.configured ? 'Administrator sign-in' : 'Admin access is not configured'}</h1>
           <p>
