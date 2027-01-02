@@ -407,6 +407,7 @@ export default function useAdminConsole() {
     setDetail,
     setPage,
     setAdvancedStrangerFiltersOpen,
+    setPassword,
     setPreset,
     setSearch,
     setUserDetail,

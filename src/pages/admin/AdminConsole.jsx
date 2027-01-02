@@ -43,6 +43,7 @@ export default function AdminConsole() {
     openUser,
     page,
     password,
+    setPassword,
     preset,
     search,
     section,
