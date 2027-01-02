@@ -27,6 +27,7 @@ direct visits and refreshes load the React app.
 - `src/routes/` configures React Router (`/`, `/video`, and `/text`).
 - `src/services/api/axiosInstance.js` centralizes Axios configuration, auth token forwarding, and response error handling.
 - `src/services/socketService.js` creates the shared Socket.IO connection used for matchmaking, messages, camera state, and WebRTC signaling.
+- `src/pages/admin/AdminConsole.jsx` contains the authenticated admin console, stranger relationship history, IP-based approximate map, and live dashboard. The backend README documents heartbeat freshness, consent/retention behavior, required IP encryption and GeoIP configuration, and admin Socket.IO authentication.
 - `src/assets/css/style.css` contains the responsive application styles.
 
 ## Important
@@ -45,7 +46,7 @@ also queues `chat_start`, `stranger_connected`, `chat_ended`, and
 addresses, and message contents. Verify the published setup with GTM Preview
 and GA4 DebugView.
 
-AdSense is disabled by default. Only after Google approves the site, configure
-`VITE_ADSENSE_APPROVED=true`, `VITE_ADSENSE_CLIENT=ca-pub-...`, and
-`VITE_ADSENSE_HOME_SLOT` with an approved ad-unit ID. The ad script and slot are
-not rendered unless approval and both IDs are present and valid.
+The homepage AdSense slot uses publisher `ca-pub-7370480161356717` and ad unit
+`5`. Keep `VITE_ADSENSE_APPROVED=true` only while the site is approved by Google;
+the ad script and slot are not rendered unless approval and both IDs are present
+and valid. Configure the same values in the deployment environment.

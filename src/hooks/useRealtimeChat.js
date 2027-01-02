@@ -87,6 +87,7 @@ export function useRealtimeChat(initialMode = 'video') {
 
   useEffect(() => {
     let disposed = false;
+    let heartbeatTimer;
 
     async function initialize() {
       try {
@@ -97,6 +98,11 @@ export function useRealtimeChat(initialMode = 'video') {
         iceServersRef.current = session.iceServers;
         const socket = createChatSocket(session.token);
         socketRef.current = socket;
+        const sendHeartbeat = () => {
+          if (socket.connected) socket.emit('session:heartbeat');
+        };
+        socket.on('connect', sendHeartbeat);
+        heartbeatTimer = window.setInterval(sendHeartbeat, 20_000);
 
         socket.on('connect_error', (connectError) => {
           setError(connectError.message || 'Could not connect to the chat server.');
@@ -317,6 +323,7 @@ export function useRealtimeChat(initialMode = 'video') {
     initialize();
     return () => {
       disposed = true;
+      window.clearInterval(heartbeatTimer);
       socketRef.current?.disconnect();
       socketRef.current = null;
       clearMedia();

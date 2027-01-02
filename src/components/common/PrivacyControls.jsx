@@ -137,8 +137,9 @@ export default function PrivacyControls({ ready }) {
             </div>
             <p className="privacy-controls-copy" id="privacy-dialog-description">
               Chat works without tracking. If enabled, connection times, chat type and duration, participant
-              IDs, and encrypted IP addresses are saved for up to 30 days; IP locations are approximate.
-              We never request your device location. Messages, audio, and video are never stored.
+              IDs, browser/device details, and encrypted IP addresses are saved for up to {config?.identifiableRetentionDays || 30} days; conversation metadata is retained for up to {config?.conversationRetentionDays || 90} days. IP-derived
+              city, region, country and network details are approximate. We never request
+              your device location. Messages, audio, and video are never stored.
             </p>
             {!config && !error && <p className="privacy-controls-copy">Loading privacy settings…</p>}
             {config?.trackingAvailable ? (
